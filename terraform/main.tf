@@ -40,7 +40,7 @@ resource "aws_iam_role_policy" "check" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.check.arn}:*" },
-      { Effect = "Allow", Action = "lambda:InvokeFunction", Resource = "${aws_lambda_function.app.arn}:*" },
+      { Effect = "Allow", Action = ["lambda:InvokeFunction", "lambda:GetFunction", "lambda:GetFunctionConfiguration"], Resource = "${aws_lambda_function.app.arn}:*" },
     ]
   })
 }

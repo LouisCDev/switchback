@@ -12,6 +12,7 @@ const region = machine.split(':')[3];
 const aws = (...args) => execFileSync('aws', [...args, '--region', region, '--output', 'text'], { encoding: 'utf8' }).trim();
 const fn = 'switchback-app';
 
+aws('lambda', 'wait', 'function-updated-v2', '--function-name', fn);
 aws('lambda', 'update-function-configuration', '--function-name', fn, '--environment', `Variables={RELEASE=${label},FAIL_RATE=${failRate}}`, '--query', 'FunctionName');
 aws('lambda', 'wait', 'function-updated-v2', '--function-name', fn);
 const version = aws('lambda', 'publish-version', '--function-name', fn, '--query', 'Version');
