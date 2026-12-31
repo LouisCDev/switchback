@@ -33,6 +33,9 @@ jobs:
           MACHINE: ${{ vars.STATE_MACHINE_ARN }}
         run: |
           (cd app && zip -qr ../app.zip .)
+          # Each release sets its own configuration, so nothing carries over from the last attempt
+          aws lambda update-function-configuration --function-name switchback-app --environment "Variables={RELEASE=${GITHUB_SHA::7},FAIL_RATE=0}" --query FunctionName
+          aws lambda wait function-updated-v2 --function-name switchback-app
           VERSION=$(aws lambda update-function-code --function-name switchback-app --zip-file fileb://app.zip --publish --query Version --output text)
           RUN=$(aws stepfunctions start-execution --state-machine-arn "$MACHINE" --input "{\"version\":\"$VERSION\"}" --query executionArn --output text)
           STATUS=RUNNING

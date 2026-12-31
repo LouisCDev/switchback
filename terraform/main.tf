@@ -168,7 +168,7 @@ resource "aws_iam_role_policy" "states" {
 
 locals {
   github_statements = [
-    { Effect = "Allow", Action = ["lambda:UpdateFunctionCode", "lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:PublishVersion"], Resource = aws_lambda_function.app.arn },
+    { Effect = "Allow", Action = ["lambda:UpdateFunctionCode", "lambda:UpdateFunctionConfiguration", "lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:PublishVersion"], Resource = aws_lambda_function.app.arn },
     { Effect = "Allow", Action = "states:StartExecution", Resource = aws_sfn_state_machine.release.arn },
     { Effect = "Allow", Action = "states:DescribeExecution", Resource = "${replace(aws_sfn_state_machine.release.arn, ":stateMachine:", ":execution:")}:*" },
   ]
