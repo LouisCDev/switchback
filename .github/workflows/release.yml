@@ -1,0 +1,44 @@
+name: Release
+
+# A change to the app is published as a new version and released through the canary
+on:
+  push:
+    branches: [main]
+    paths: ['app/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Publish and release
+        env:
+          MACHINE: ${{ vars.STATE_MACHINE_ARN }}
+        run: |
+          (cd app && zip -qr ../app.zip .)
+          VERSION=$(aws lambda update-function-code --function-name switchback-app --zip-file fileb://app.zip --publish --query Version --output text)
+          RUN=$(aws stepfunctions start-execution --state-machine-arn "$MACHINE" --input "{\"version\":\"$VERSION\"}" --query executionArn --output text)
+          STATUS=RUNNING
+          while [ "$STATUS" = RUNNING ]; do
+            sleep 10
+            STATUS=$(aws stepfunctions describe-execution --execution-arn "$RUN" --query status --output text)
+          done
+          echo "Version $VERSION: $STATUS" >> "$GITHUB_STEP_SUMMARY"
+          test "$STATUS" = SUCCEEDED
