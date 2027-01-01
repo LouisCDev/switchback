@@ -2,14 +2,7 @@
 
 Releases a new version of a Lambda service to a tenth of its traffic, tests it, and either promotes it or rolls it back without anyone watching.
 
-```mermaid
-flowchart LR
-  P[Publish version] --> S{Smoke test}
-  S -- pass --> W[Alias sends 10% to it] --> C{Canary check}
-  C -- pass --> OK[Promote to 100%]
-  S -- fail --> R[Roll back]
-  C -- fail --> R
-```
+![switchback architecture on AWS](docs/architecture.png)
 
 Step Functions runs the release. A small checker Lambda calls the candidate directly, then calls the `live` alias and judges only the responses the candidate served. A candidate with too few samples counts as unhealthy.
 
